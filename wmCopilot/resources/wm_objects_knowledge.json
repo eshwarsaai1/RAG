@@ -1,0 +1,107 @@
+[
+    {
+      "object_name": "Page",
+      "scope": "Page-level",
+      "usage_context": "Use this object to access page-specific widgets, variables, and methods.",
+      "default_functions": [
+        {
+          "name": "onPageReady",
+          "description": "Called when the page is fully loaded. Use this for initial data setup or UI customization."
+        },
+        {
+          "name": "Widgets.widgetName.functionName",
+          "description": "Access and call any widget’s method on the page."
+        },
+        {
+          "name": "Variables.variableName",
+          "description": "Access page-level variables and invoke services or logic."
+        }
+      ],
+      "examples": [
+        {
+          "scenario": "Change a text widget caption on load",
+          "code": "Page.Widgets.welcomeText.caption = 'Welcome, user!';"
+        },
+        {
+          "scenario": "Call a service to get user info",
+          "code": "Page.Variables.getUserData.invoke();"
+        }
+      ]
+    },
+    {
+      "object_name": "App",
+      "scope": "Application-level",
+      "usage_context": "Use this object to access global variables, shared logic, and utilities.",
+      "default_functions": [
+        {
+          "name": "onAppReady",
+          "description": "Executed once when the application starts."
+        },
+        {
+          "name": "Variables.variableName",
+          "description": "Access global variables or services."
+        },
+        {
+          "name": "App.executeAction",
+          "description": "Manually trigger an action flow defined in App variables."
+        }
+      ],
+      "examples": [
+        {
+          "scenario": "Set global user details after login",
+          "code": "App.Variables.loggedInUser.data = { username: 'admin', role: 'Manager' };"
+        },
+        {
+          "scenario": "Use a global API service",
+          "code": "App.Variables.fetchGlobalData.invoke();"
+        }
+      ]
+    },
+    {
+      "object_name": "Partial",
+      "scope": "Reusable UI Component",
+      "usage_context": "Use partials to build reusable blocks of UI logic. Access through their widget instance.",
+      "default_functions": [
+        {
+          "name": "Widgets",
+          "description": "Access widgets inside a partial using dot notation via the parent Page."
+        }
+      ],
+      "examples": [
+        {
+          "scenario": "Click a button inside a partial",
+          "code": "Page.Widgets.userCard.Widgets.editBtn.click();"
+        },
+        {
+          "scenario": "Set value in a partial’s input",
+          "code": "Page.Widgets.profileSection.Widgets.nameInput.datavalue = 'Praveen';"
+        }
+      ]
+    },
+    {
+      "object_name": "Prefab",
+      "scope": "Custom Widget / Component",
+      "usage_context": "Use prefab to encapsulate logic and reuse it across projects or teams.",
+      "default_functions": [
+        {
+          "name": "inputProps",
+          "description": "Used to pass data from the parent page or app into the prefab."
+        },
+        {
+          "name": "outputEvents",
+          "description": "Used to emit events back to the parent page or app."
+        }
+      ],
+      "examples": [
+        {
+          "scenario": "Pass chart data to a prefab",
+          "code": "Page.Widgets.salesChart.data = App.Variables.salesData.data;"
+        },
+        {
+          "scenario": "Handle an event from a prefab",
+          "code": "Page.Widgets.myPrefab.onSelect = function(selectedItem) { console.log(selectedItem); };"
+        }
+      ]
+    }
+  ]
+  

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>WaveMaker Copilot</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 20px;
+      background-color: #f4f4f4;
+    }
+
+    h1 {
+      color: #333;
+    }
+
+    textarea {
+      width: 100%;
+      height: 150px;
+      font-size: 16px;
+      padding: 10px;
+    }
+
+    button {
+      margin-top: 10px;
+      padding: 10px 20px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    #output {
+      margin-top: 30px;
+      padding: 20px;
+      background-color: #fff;
+      border-radius: 8px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+
+    pre {
+      background-color: #f0f0f0;
+      padding: 15px;
+      border-radius: 5px;
+      overflow-x: auto;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>WaveMaker Code Generator</h1>
+  
+  <label for="query">Enter your query:</label>
+  <textarea id="query">
+Write the logic to validate the form abcform while clicking the button submitDetails. The validation logic should contain valdiate the text input vairables age, name, email address
+  </textarea>
+  
+  <button onclick="sendQuery()">Submit</button>
+  
+  <div id="output"></div>
+
+  <script>
+    async function sendQuery() {
+      const query = document.getElementById("query").value;
+      const outputDiv = document.getElementById("output");
+
+      outputDiv.innerHTML = "<p>⏳ Processing...</p>";
+
+      try {
+        const response = await fetch("http://localhost:5000/ask", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ query })
+        });
+
+        if (!response.ok) {
+          const error = await response.text();
+          outputDiv.innerHTML = `<p style="color:red;">❌ Error: ${error}</p>`;
+          return;
+        }
+
+        const data = await response.json();
+
+        const formattedCode = data.code
+          .replace(/\\n/g, '\n')
+          .replace(/\\t/g, '  ');
+
+        outputDiv.innerHTML = `
+          <h3>📝 Details</h3>
+          <p>${data.details}</p>
+          <h3>💡 Code</h3>
+          <pre><code>${formattedCode}</code></pre>
+        `;
+
+      } catch (err) {
+        outputDiv.innerHTML = `<p style="color:red;">❌ Error: ${err.message}</p>`;
+      }
+    }
+  </script>
+</body>
+</html>

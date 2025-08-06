@@ -1,0 +1,6 @@
+POST http://localhost:5000/ask
+Content-Type: application/json
+
+{
+    "query": "Assign a projects variable dataset to dropdown widget of name projectList"
+}

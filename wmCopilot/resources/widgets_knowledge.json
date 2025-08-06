@@ -1,0 +1,135 @@
+[
+    {
+        "widget_name": "Form",
+        "category": "Form",
+        "usage_context": "The Form widget provides a quick and easy way to capture and validate user input for a single data object. It is commonly used for data entry, editing, and submission use cases, such as contact forms, profile updates, or adding records to a database.",
+        "properties": [
+          {
+            "name": "dataset",
+            "type": "object",
+            "description": "The data object that the form binds to. Each input inside the form is mapped to a property of this object."
+          },
+          {
+            "name": "readonly",
+            "type": "boolean",
+            "description": "Disables all input fields inside the form to make it non-editable."
+          },
+          {
+            "name": "captionalign",
+            "type": "string",
+            "description": "Aligns labels with respect to the form fields. Accepts values: left, right, top."
+          },
+          {
+            "name": "showheader",
+            "type": "boolean",
+            "description": "Shows or hides the form header."
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "description": "Sets the title of the form header."
+          }
+        ],
+        "methods": [
+          {
+            "name": "reset",
+            "arguments": [],
+            "description": "Clears the form fields and resets their values to the original state from the dataset."
+          },
+          {
+            "name": "submit",
+            "arguments": [],
+            "description": "Triggers form validation and invokes the onSubmit event if valid."
+          },
+          {
+            "name": "isValid",
+            "arguments": [],
+            "description": "Returns true if the form has passed validation, otherwise false."
+          }
+        ],
+        "events": [
+          {
+            "name": "onSubmit",
+            "description": "Triggered when the form is submitted and validation passes."
+          },
+          {
+            "name": "onReset",
+            "description": "Triggered when the form is reset using the reset button or method."
+          },
+          {
+            "name": "onError",
+            "description": "Triggered when form submission fails due to validation or server-side errors."
+          }
+        ],
+        "examples": [
+          {
+            "scenario": "Reset form after user cancels changes",
+            "code": "Page.Widgets.userForm.reset();"
+          },
+          {
+            "scenario": "Check if form is valid before submission",
+            "code": "if (Page.Widgets.userForm.isValid()) {\n  Page.Widgets.userForm.submit();\n}"
+          }
+        ]
+      },
+    {
+      "widget_name": "Button",
+      "category": "Basic",
+      "usage_context": "Used to perform actions like save, reset, navigate, etc.",
+      "properties": [
+        { "name": "caption", "type": "string", "description": "Text displayed on the button." },
+        { "name": "disabled", "type": "boolean", "description": "If true, the button is non-interactive." }
+      ],
+      "methods": [
+        { "name": "click", "arguments": [], "description": "Simulates a click on the button." }
+      ],
+      "events": [
+        { "name": "onClick", "description": "Fired when the button is clicked." }
+      ],
+      "examples": [
+        {
+          "scenario": "Programmatically click a button",
+          "code": "Page.Widgets.submitBtn.click();"
+        }
+      ]
+    },
+    {
+      "widget_name": "Text",
+      "category": "Basic",
+      "usage_context": "Used to display static or dynamic text on the UI.",
+      "properties": [
+        { "name": "caption", "type": "string", "description": "The text displayed by the widget." },
+        { "name": "class", "type": "string", "description": "CSS class to style the widget." }
+      ],
+      "methods": [],
+      "events": [],
+      "examples": [
+        {
+          "scenario": "Update text based on a button click",
+          "code": "Page.Widgets.outputText.caption = 'Hello, user!';"
+        }
+      ]
+    },
+    {
+      "widget_name": "Data Table",
+      "category": "Data",
+      "usage_context": "Used to display tabular data from a database or a service.",
+      "properties": [
+        { "name": "dataset", "type": "array", "description": "The array of data to display." },
+        { "name": "selecteditem", "type": "object", "description": "The currently selected row object." }
+      ],
+      "methods": [
+        { "name": "reload", "arguments": [], "description": "Reloads the dataset from the bound source." }
+      ],
+      "events": [
+        { "name": "onRowSelect", "description": "Fired when a row is selected." }
+      ],
+      "examples": [
+        {
+          "scenario": "Get selected row and display name",
+          "code": "Page.Widgets.nameText.caption = Page.Widgets.userTable.selecteditem.name;"
+        }
+      ]
+    }
+  ]
+  

@@ -1,0 +1,875 @@
+[
+  {
+    "category": "Variable Scope",
+    "description": "Variables in WaveMaker can be defined at either the Page level or the Application level. Both types reside on the client side but differ in lifetime and accessibility.",
+    "types": [
+      {
+        "scope": "Application",
+        "description": "Accessible across all pages in the app. Data persists as long as the app is running.",
+        "AppVariableExamples": [
+          {
+            "description": "Declare a app global variable",
+            "example": "App.isUserAuthenticated"
+          },
+          {
+            "description": "App level function ",
+            "example": "App.[funtionName]=function(){}"
+          },
+          {
+            "description": "Access dataset of a variable",
+            "example": "App.Variables.[VariableName].dataset"
+          },
+          {
+            "description": "Assign to gobal varibale",
+            "example": "App.allowedActionsSelectedItem = item;"
+          },
+          {
+            "description": "Invoke backend service with input fields",
+            "example": "App.Variables.swgGetArtifactUpdates.invoke({\n  inputFields: {\n    \"project_id\": item.projectId\n  }\n});"
+          },
+          {
+            "description": "Invoke backend service with input fields with sucess and error callbacks",
+
+            "example": "App.Variables.jsGetStudioProjectIdIfNull.invoke({\n    inputFields: {\n        \"projectId\": projectInfo.projectId\n    }\n}, function(data) {\n projectInfo.studioProjectId = data;\n    if (returnStudioUrl) {\n        return App.getStudioPath(projectInfo);\n    } else {\n        App.openInStudio(projectInfo);\n    }\n}, function(error) {\n    debugger;\n    if (!error.includes('VCS_AUTHENTICATION_FAILED')) {\n        App.getSelecteItemStudioPathForVcsCredentials = projectInfo;\n    } else {\n        let cleanedErrorMessage = error.replace(/Unexpected error|,please check server logs for more information/g, '');\n        App.Actions.importProjectError.dataBinding.text = cleanedErrorMessage;\n        App.Actions.importProjectError.invoke();\n    }\n});"
+          },
+          {
+            "description": "Open a common dialog widget",
+            "example": "App.Widgets.dialogCommonUpgardeCorePorject.open();"
+          },
+          {
+            "description": "to call a app level method",
+            "example": "App.[funtionName](Arguments);"
+          },
+          {
+            "description": "Conditional data manipulation and variable access",
+            "example": "if (!App.isRecentsHasProjects) {\n  if ((App.Variables.wsSubscriptions.dataSet.endDate && daysRemaining <= 0 && App.Variables.wsSubscriptions.dataSet.accountStatus !== 'FREE') || App.Variables.wsSubscriptions.dataSet.planCode === 'trial_plan' || App.Variables.jsGetDownTimeDetails.dataSet.length) {\n    data.unshift(\n      App.Variables.mdSubscriptionEndedStaticData.dataSet\n    );\n  }\n}"
+          },
+          {
+            "description": "Show/hide widgets based on conditions",
+            "example": "if (App.isFirstTimeUser && data.length <= 0) {\n  App.Widgets.containerFirstTimeUser.show = true;\n} else if (data.length > 0) {\n  App.Widgets.containerNoStateApps.show = false;\n} else {\n  App.Widgets.containerNoStateApps.show = true;\n}"
+          }
+        ]
+      },
+      {
+        "scope": "Page",
+        "description": "Accessible only within the current page. Destroyed upon navigating away.",
+        "PageVaribalesExamples": [
+          {
+            "description": "Access a variable from current page",
+            "example": "Page.Variables.[VariableName].dataSet"
+          },
+          {
+            "description": "Invoke a page variable with input fields",
+            "example": "Page.Variables.[VariableName].invoke({\n  inputFields: {\n    \"projectId\": selectedProject.id\n  }\n});"
+          },
+          {
+            "description": "Assign page level  widget's value to any variable",
+            "example": "let caption=Page.Widgets.[widgetName].datavalue"
+          },
+          {
+            "description": "Set a widget property dynamically",
+            "example": "Page.Widgets.projectDialog.open();"
+          },
+          {
+            "description": "Conditionally show or hide a widgets",
+            "example": "if (Page.Variables.[varibaleName].dataSet.length > 0) {\n  Page.Widgets.[widgetName].show = false;\n} else {\n  Page.Widgets.[widgetName].show = true;\n}"
+          },
+          {
+            "description": "Loop through dataset and apply transformation",
+            "example": "Page.Variables.[varibalename].dataSet.forEach(project => {\n  project.label = project.name + ' (' + project.status + ')';\n});"
+          },
+          {
+            "description": " Assign value to page level local variable",
+            "example": "Page.selectedProject = Page.Widgets.[widgetName].selecteditem; widget is mostly list,cards,table"
+          },
+          {
+            "topic": "Calculate Leave Days in Wavemaker",
+            "description": "This function calculates the number of leave days by subtracting the fromDate from the toDate and setting the result in the leaveDays variable.",
+            "code": "Page.calculateLeaveDays = function() {\n    var fromDate = Page.Widgets.leaveform.formFields.fromDate.datavalue;\n    var toDate = Page.Widgets.leaveform.formFields.toDate.datavalue;\n\n    if (fromDate && toDate) {\n        var startDate = new Date(fromDate);\n        var endDate = new Date(toDate);\n        var dayDiff = (endDate - startDate) / (1000 * 60 * 60 * 24);\n\n        if (dayDiff >= 0) {\n            Page.Variables.leaveDays.setValue(dayDiff + 1);\n        } else {\n            console.warn(\"Invalid date range.\");\n            Page.Variables.leaveDays.setValue(0);\n        }\n    }\n};",
+            "usage": "Invoke this function whenever the fromDate or toDate changes in the LeaveForm widget.",
+            "related_topics": ["Wavemaker JavaScript", "Form Widget", "Date Difference Calculation"]
+          },
+          {
+            "topic": "Date Validation in Wavemaker",
+            "description": "Ensures that users cannot select a past date in a date picker field in the leave form.",
+            "code": "Page.onPageReady = function() {\n    var today = new Date();\n    Page.Widgets.leaveform.formFields.fromDate.minDate = today;\n    Page.Widgets.leaveform.formFields.toDate.minDate = today;\n};",
+            "usage": "Call this function on page load to prevent users from selecting past dates.",
+            "related_topics": ["Date Picker Validation", "Wavemaker JavaScript", "Form Widget"]
+          },
+          {
+            "topic": "Update Widget Text Dynamically",
+            "description": "Change the text of a label dynamically based on user input in a text box.",
+            "code": "Page.Widgets.label1.caption = Page.Widgets.text1.datavalue;",
+            "usage": "Run this function in the onChange event of text1 to update label1.",
+            "related_topics": ["Widgets", "TextBox", "Label", "Dynamic UI"]
+          },
+          {
+            "topic": "Get Selected Value from Dropdown",
+            "description": "Retrieve the selected value from a dropdown widget.",
+            "code": "var selectedValue = Page.Widgets.dropdown1.datavalue;\nconsole.log('Selected:', selectedValue);",
+            "usage": "Use this whenever you need to retrieve the selected option from a dropdown.",
+            "related_topics": ["Widgets", "Dropdown", "User Input"]
+          },
+          {
+            "topic": "Retrieve Data from a Variable",
+            "description": "Access a data variable and log its content.",
+            "code": "Page.Variables.EmployeeData.invoke()\n Page.EmplyeeDataOnsuccess = function(data) {\n    console.log(data);\n};",
+            "usage": "Call this function when you need to fetch employee data.",
+            "related_topics": ["Data Variables", "API Calls", "Wavemaker"]
+          },
+          {
+            "topic": "Set Variable Value Manually",
+            "description": "Update a variable's value dynamically in JavaScript.",
+            "code": "Page.Variables.userName.setValue('name' , 'John Doe');",
+            "usage": "Use this function to set a variable dynamically based on user actions.",
+            "related_topics": ["Variables", "State Management"]
+          },          
+          {
+            "topic": "Invoke a variable/an API Call",
+            "description": "Trigger an API call using a service variable and process the response.",
+            "code": "Page.Variables.GetOrders.invoke()",
+            "usage": "Call this when fetching order details from an API.",
+            "related_topics": ["API Calls", "Service Variables"]
+          },
+          {
+            "topic": "Navigate to Another Page",
+            "description": "Redirect users to a different page.",
+            "code": "Page.Actions.goToPage1.invoke();",
+            "usage": "Call this function on button click to navigate to 'Page1'.",
+            "related_topics": ["Navigation", "Actions", "Routing"]
+          },
+          {
+            "topic": "Toggle Widget Visibility",
+            "description": "Hide or show a widget dynamically using JavaScript.",
+            "code": "Page.Widgets.panel1.show = !Page.Widgets.panel1.show;",
+            "usage": "Use this function to toggle visibility of a panel widget.",
+            "related_topics": ["UI Controls", "Widgets"]
+          },
+          {
+            "topic": "Enable or Disable a Button Dynamically",
+            "description": "Control the enabled state of a button based on input validation.",
+            "code": "Page.Widgets.button1.disabled = (Page.Widgets.text1.datavalue.length === 0);",
+            "usage": "Use this function to enable a button only when input is filled.",
+            "related_topics": ["Button", "Form Validation"]
+          },
+          {
+            "topic": "Display an Alert",
+            "description": "Show a notification alert based on a condition.",
+            "code": "if (Page.Widgets.text1.datavalue === '') {\n    alert('Text cannot be empty!');\n}",
+            "usage": "Use this for form validation before submission.",
+            "related_topics": ["Alerts", "Validation", "User Experience"]
+          },  
+          {
+            "topic": "Invoke an Action",
+            "description": "Trigger an action defined in Wavemaker.",
+            "code": "Page.Actions.ShowSuccessMessage.invoke();",
+            "usage": "Use this function to show a success message after form submission.",
+            "related_topics": ["Actions", "UI Notifications"]
+          },
+          {
+            "topic": "Loop Through Data Variable",
+            "description": "Iterate over a list and log each item.",
+            "code": "Page.Variables.EmployeeList.dataSet.forEach(function(emp) {\n    console.log(emp.name);\n});",
+            "usage": "Use this when working with arrays in variables.",
+            "related_topics": ["Data Handling", "Loops"]
+          },
+          {
+            "topic": "Show a Modal Dialog",
+            "description": "Open a modal popup when a button is clicked.",
+            "code": "Page.Widgets.modal1.open();",
+            "usage": "Use this function to display modals dynamically.",
+            "related_topics": ["UI Controls", "Modal Popup"]
+          },
+          {
+            "topic": "Upload a File",
+            "description": "Trigger a file upload function and handle the response.",
+            "code": "Page.Widgets.fileUpload1.selectFiles();",
+            "usage": "Call this function to open the file selection dialog.",
+            "related_topics": ["File Handling", "Uploads"]
+          },
+          {
+            "topic": "Validate Required Text Field",
+            "description": "Ensure that a text field is not empty before form submission.",
+            "code": "if (!Page.Widgets.text1.datavalue) {\n    alert('Name is required!');\n    return;\n}",
+            "usage": "Use this in form submission to prevent empty input.",
+            "related_topics": ["Form Validation", "Text Fields"]
+          },
+          {
+            "topic": "Validate Email Field",
+            "description": "Check if the input follows a valid email format.",
+            "code": "var email = Page.Widgets.emailField.datavalue;\nvar emailRegex = /^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/;\nif (!emailRegex.test(email)) {\n    alert('Invalid email format!');\n}",
+            "usage": "Use this function before submitting an email input.",
+            "related_topics": ["Form Validation", "Email"]
+          },
+          {
+            "topic": "Validate Positive Number",
+            "description": "Ensure a number input is positive.",
+            "code": "if (Page.Widgets.ageField.datavalue <= 0) {\n    alert('Age must be a positive number!');\n}",
+            "usage": "Use this for numerical form fields like age or price.",
+            "related_topics": ["Number Fields", "Validation"]
+          },
+          {
+            "topic": "Check Password and Confirm Password",
+            "description": "Ensure that the password and confirm password fields match.",
+            "code": "if (Page.Widgets.password.datavalue !== Page.Widgets.confirmPassword.datavalue) {\n    alert('Passwords do not match!');\n}",
+            "usage": "Use this function before user registration.",
+            "related_topics": ["Form Validation", "Password Fields"]
+          },
+          {
+            "topic": "Enable Submit Button Only When Form is Valid",
+            "description": "Disable the submit button until all required fields are filled.",
+            "code": "Page.Widgets.submitButton.disabled = !Page.Widgets.text1.datavalue || !Page.Widgets.emailField.datavalue;",
+            "usage": "Call this function on the onChange event of form fields.",
+            "related_topics": ["Form Validation", "UI Controls"]
+          },
+          {
+            "topic": "Filter List Data Dynamically",
+            "description": "Filter a dataset based on user input.",
+            "code": "Page.Variables.EmployeeList.dataSet = Page.Variables.AllEmployees.dataSet.filter(emp => emp.name.includes(Page.Widgets.searchBox.datavalue));",
+            "usage": "Use this for search bars in a list view.",
+            "related_topics": ["Search", "Data Filters"]
+          },
+          {
+            "topic": "Bind Data Table to Variable",
+            "description": "Load a data variable into a table widget.",
+            "code": "Page.Widgets.employeeTable.dataset = Page.Variables.EmployeeData.dataSet;",
+            "usage": "Use this to dynamically populate a data table.",
+            "related_topics": ["Data Widgets", "Tables"]
+          },
+          {
+            "topic": "Show Spinner on API Call",
+            "description": "Display a loading spinner while an API call is in progress.",
+            "code": "Page.Widgets.spinner1.show = true;\nPage.Variables.FetchOrders.invoke();\nPage.FetchOrdersOnSuccess = function(response) {\n    Page.Widgets.spinner1.show = false;\n};",
+            "usage": "Use this to improve user experience during loading.",
+            "related_topics": ["UI Controls", "Loading Indicators"]
+          },
+          {
+            "topic": "Update Image Source Dynamically",
+            "description": "Change an image source based on user selection.",
+            "code": "Page.Widgets.image1.picturesource = Page.Widgets.dropdown1.datavalue;",
+            "usage": "Use this for product images or profile pictures.",
+            "related_topics": ["Images", "Dynamic UI"]
+          },
+          {
+            "topic": "Open External Link",
+            "description": "Open a URL in a new browser tab.",
+            "code": "window.open(Page.Widgets.linkField.datavalue, '_blank');",
+            "usage": "Use this for anchor tags and external navigation.",
+            "related_topics": ["Links", "Navigation"]
+          },
+          {
+            "topic": "Navigate Carousel Programmatically",
+            "description": "Move to the next slide in a carousel widget.",
+            "code": "Page.Widgets.carousel1.next();",
+            "usage": "Use this to auto-navigate carousel slides.",
+            "related_topics": ["Carousels", "UI Components"]
+          },
+          {
+            "topic": "Show Success Notification",
+            "description": "Invoke a predefined action to show a success message.",
+            "code": "Page.Actions.showSuccessMessage.invoke();",
+            "usage": "Use this after a form submission.",
+            "related_topics": ["Actions", "Notifications"]
+          },
+          {
+            "topic": "Use Static Variables",
+            "description": "Save and retrieve data from a static variable.",
+            "code": "Page.Variables.SelectedCategory.setValue('Electronics');\nconsole.log(Page.Variables.SelectedCategory.datavalue);",
+            "usage": "Use this for storing user preferences.",
+            "related_topics": ["Static Variables", "State Management"]
+          },
+          {
+            "topic": "Retrieve Data from Variable",
+            "description": "Fetch employee details and display in a label using the onSuccess event.",
+            "code": "Page.Variables.EmployeeData.invoke();\nPage.EmployeeDataOnSuccess = function(response) {\n    Page.Widgets.label1.caption = response.data.name;\n};",
+            "usage": "Use this to dynamically display fetched data after a variable invocation.",
+            "related_topics": ["Data Variables", "Dynamic Content", "onSuccess Event"]
+          },
+          {
+            "topic": "Populate Dropdown from Data Variable",
+            "description": "Load a dataset into a dropdown list after a successful API call.",
+            "code": "Page.GetCategoriesOnSuccess = function(response) {\n    Page.Widgets.categoryDropdown.dataset = response.data;\n};\nPage.Variables.GetCategories.invoke();",
+            "usage": "Use this to dynamically populate dropdown options.",
+            "related_topics": ["Dropdown", "Data Binding", "onSuccess"]
+          },
+          {
+            "topic": "Change Image Based on Selection",
+            "description": "Update an image widget dynamically when a user selects a category.",
+            "code": "Page.categoryDropdownOnChange = function() {\n    Page.Widgets.productImage.picturesource = Page.Widgets.categoryDropdown.datavalue + '.jpg';\n};",
+            "usage": "Use this for category-based image updates.",
+            "related_topics": ["Image Widget", "Dynamic UI", "Dropdown"]
+          },
+          {
+            "topic": "Open External Link from Input",
+            "description": "Open the entered URL in a new browser tab when a button is clicked.",
+            "code": "Page.openLinkButtonOnClick = function() {\n    window.open(Page.Widgets.urlInput.datavalue, '_blank');\n};",
+            "usage": "Use this for opening external websites dynamically.",
+            "related_topics": ["Anchor", "Navigation", "Button Click"]
+          },
+          {
+            "topic": "Move to Next Carousel Slide",
+            "description": "Advance the carousel to the next slide when a button is clicked.",
+            "code": "Page.nextSlideButtonOnClick = function() {\n    Page.Widgets.carousel1.next();\n};",
+            "usage": "Use this to navigate slides programmatically.",
+            "related_topics": ["Carousel", "UI Navigation", "Button Actions"]
+          },
+          {
+            "topic": "Auto-fill Fields Based on Input",
+            "description": "Fill the last name field when the first name is entered.",
+            "code": "Page.Widgets.firstName.onChange = function() {\n    Page.Widgets.lastName.datavalue = Page.Widgets.firstName.datavalue + ' Smith';\n};",
+            "usage": "Use this for auto-filling details based on user input.",
+            "related_topics": ["Form Fields", "Auto-Fill"]
+          },
+          {
+            "topic": "Disable Field Until Condition Met",
+            "description": "Disable the submit button until the email is entered.",
+            "code": "Page.Widgets.email.onChange = function() {\n    Page.Widgets.submitButton.disabled = !Page.Widgets.email.datavalue;\n};",
+            "usage": "Use this to control form interactivity.",
+            "related_topics": ["Form Validation", "Conditional UI"]
+          },
+          {
+            "topic": "Invoke Data Variable on Page Load",
+            "description": "Automatically fetch user data when the page loads.",
+            "code": "Page.onPageReady = function() {\n    Page.Variables.GetUserDetails.invoke();\n};",
+            "usage": "Use this to auto-load data without user action.",
+            "related_topics": ["Page Load", "Data Fetch"]
+          },
+          {
+            "topic": "Save User Choice Locally",
+            "description": "Save the selected theme preference in local storage.",
+            "code": "Page.Widgets.themeDropdown.onChange = function() {\n    localStorage.setItem('theme', Page.Widgets.themeDropdown.datavalue);\n};",
+            "usage": "Use this for storing persistent user settings.",
+            "related_topics": ["Local Storage", "User Preferences"]
+          },
+          {
+            "topic": "Sort Table by Column",
+            "description": "Sorts a data table based on user selection.",
+            "code": "Page.Widgets.dataTable.dataset.sort((a, b) => a.name.localeCompare(b.name));",
+            "usage": "Use this to implement client-side sorting.",
+            "related_topics": ["Data Tables", "Sorting"]
+          },
+          {
+            "topic": "Load More Data on Scroll",
+            "description": "Fetches additional records when scrolling to the bottom of a list.",
+            "code": "Page.Widgets.listView.onScrollEnd = function() {\n    Page.Variables.FetchMoreData.invoke();\n};",
+            "usage": "Use this for infinite scrolling behavior.",
+            "related_topics": ["Lists", "Pagination"]
+          },
+          {
+            "topic": "Pass Data While Navigating",
+            "description": "Navigates to a user profile page with a user ID.",
+            "code": "Page.Actions.goToUserProfile.invoke({\n    'userId': Page.Widgets.userList.selectedItem.id\n});",
+            "usage": "Use this for dynamic page transitions.",
+            "related_topics": ["Navigation", "Page Routing"]
+          },
+          {
+            "topic": "Redirect to Home After Submission",
+            "description": "Automatically redirects to the homepage after form submission.",
+            "code": "Page.Variables.SubmitForm.onSuccess = function() {\n    Page.Actions.goToHomePage.invoke();\n};",
+            "usage": "Use this for automatic navigation after actions.",
+            "related_topics": ["Redirection", "Form Submission"]
+          },
+          {
+            "topic": "Open Modal Dynamically",
+            "description": "Opens a modal when a button is clicked.",
+            "code": "Page.Widgets.confirmationModal.open();",
+            "usage": "Use this for confirmation popups.",
+            "related_topics": ["Modals", "Popups"]
+          },
+          {
+            "topic": "Show Toast on Success",
+            "description": "Displays a toast message after a successful operation.",
+            "code": "Page.Actions.showSuccessToast.invoke();",
+            "usage": "Use this to notify users of actions.",
+            "related_topics": ["Notifications", "Toasts"]
+          },
+          {
+            "topic": "Show/Hide Widget Dynamically",
+            "description": "Shows a hidden section when a button is clicked.",
+            "code": "Page.Widgets.hiddenSection.show = !Page.Widgets.hiddenSection.show;",
+            "usage": "Use this for collapsible sections.",
+            "related_topics": ["UI Visibility", "Dynamic Controls"]
+          },
+          {
+            "topic": "Change Text Color Dynamically",
+            "description": "Changes the text color of a label based on input value.",
+            "code": "Page.Widgets.priceField.onChange = function() {\n    Page.Widgets.priceLabel.style.color = Page.Widgets.priceField.datavalue < 0 ? 'red' : 'black';\n};",
+            "usage": "Use this for real-time UI updates.",
+            "related_topics": ["Styling", "Dynamic UI"]
+          }
+        ]
+      },
+      {
+        "scope": "Partial",
+        "description": "Use partials to build reusable blocks of UI logic. Access through their widget instance",
+        "PartialExamples": [
+          {
+            "description": "Access a variable from the partial",
+            "example": "Partial.Variables.[VariableName].dataSet"
+          },
+          {
+            "description": "Invoke a variable with input fields",
+            "example": "Partial.Variables.[varibalename].invoke({\n  inputFields: {\n    \"userId\": App.loggedInUserId\n  }\n});"
+          },
+          {
+            "description": "Access a widget value from the partial",
+            "example": "Partial.Widgets.[widgetname].datavalue"
+          },
+          {
+            "description": "Open a dialog widget from the partial",
+            "example": "Partial.Widgets.dialogUserProfile.open();"
+          },
+          {
+            "description": "Conditionally render widgets in partial",
+            "example": "if (Partial.Variables.userProfile.dataSet.role === 'admin') {\n  Partial.Widgets.adminContainer.show = true;\n} else {\n  Partial.Widgets.userContainer.show = true;\n}"
+          },
+          {
+            "description": "Modify dataset or manipulate data inside partial",
+            "example": "Partial.Variables.filteredData.dataSet = Partial.Variables.allData.dataSet.filter(item => item.active);"
+          },
+          {
+            "description": "Handle widget events inside partial",
+            "example": "Partial.Widgets.[widgetname].onClick = function() {\n  Partial.Variables.[varibalename].invoke();\n};"
+          }
+        ]
+      }
+    ],
+    "note": "Choose the variable scope based on the data lifetime and where it needs to be accessed."
+  },
+
+  {
+    "category": "Variable Events",
+    "description": "Events triggered during the lifecycle of a variable. These events allow for custom logic such as validations, pre/post processing, and error handling.",
+    "events": [
+      {
+        "name": "onBeforeDatasetReady",
+        "description": "Fired before the dataset is bound to widgets/UI.",
+        "code": "Partial.[varibalename]onBeforeDatasetReady = function (variable, data) {\n    data.forEach((item) => {\n        item.studioProjectUrl = App.getStudioPath(item);\n    });\n\n    if (App.Variables.wsSetupInfo.dataSet.envType === 'WMO') {\n        let daysRemaining = moment(App.Variables.wsSubscriptions.dataSet.endDate).diff(moment.now(), 'days');\n\n        if (!App.isRecentsHasProjects) {\n            let subscriptionEnded = App.Variables.wsSubscriptions.dataSet.endDate && daysRemaining <= 0 && Partial.Variables.wsSubscriptions.dataSet.accountStatus !== 'FREE';\n            let isTrialPlan = App.Variables.wsSubscriptions.dataSet.planCode === 'trial_plan';\n            let hasDownTime = App.Variables.jsGetDownTimeDetails.dataSet.length;\n\n            if (subscriptionEnded || isTrialPlan || hasDownTime) {\n                data.unshift(App.Variables.mdSubscriptionEndedStaticData.dataSet);\n            }\n        }\n    }\n\n    return data;\n};"
+      },
+      {
+        "name": "onResult",
+        "description": "Fired on receiving response from the backend. Triggered regardless of success or failure.",
+        "code": "Page.[varibalename]onResult = function (variable, data) {\n    console.log(\"onResult triggered:\", data);\n    Page.Variables.[varibalename].dataSet = data.filter(app => app.isActive);\n};"
+      },
+      {
+        "name": "onError",
+        "description": "Fired when the operation fails.",
+        "usage": "Used for error handling logic like displaying messages or retry mechanisms.",
+        "code": "Page.[varibaleName]onError = function (variable, data) {\n    console.error(\"onError triggered:\", data);\n    Page.Variables.hasError.dataSet = true;\n};"
+      },
+      {
+        "name": "onBeforeUpdate",
+        "description": "Fired before the update operation is triggered. Used to modify input data or cancel execution.",
+        "usage": "Useful for modifying request payloads or adding validations before sending.",
+        "code": "Page.[varibalename]onBeforeUpdate = function (variable, inputData) {\n    inputData.lastModified = moment().format();\n    inputData.updatedBy = App.Variables.[varibalename].dataSet.username;\n    console.log(\"Prepared data before update:\", inputData);\n};"
+      },
+      {
+        "name": "onCanUpdate",
+        "description": "Fired to check whether the variable should proceed with the update.",
+        "usage": "Return true/false to conditionally allow update execution.",
+        "code": "Page.[varibalename]onCanUpdate = function (variable, inputData) {\n    if (!inputData || !inputData.appName) {\n        console.warn(\"Update blocked: Missing appName\");\n        return false;\n    }\n    return true;\n};"
+      },
+      {
+        "name": "onSuccess",
+        "description": "Fired when the operation is successfully completed.",
+        "usage": "Used for post-processing, user feedback, and success-driven logic flows.",
+        "code": "Page.[varibalename]sonSuccess = function (variable, data) {\n    console.log(\"onSuccess triggered with data:\", data);\n    Page.Variables.jsGetApplications.update();\n};"
+      }
+    ],
+    "note": "Each event can be handled using JavaScript in the respective variable's event handler section."
+  },
+
+  {
+    "category": "Model Variable",
+    "description": "Client-side variable used to store temporary or static data. Not connected to the backend. Supports simple types, complex structures, and JSON.",
+    "usage": "Accessed via Page.Variables.<variableName> in JavaScript.",
+    "methods": [
+      {
+        "name": "getData",
+        "description": "Returns the entire object or array stored in the variable.",
+        "code": "const result = Page.Variables.modelVar.getData();\nconsole.log(\"Result:\", result);"
+      },
+      {
+        "name": "setData",
+        "description": "Sets or updates the entire dataset in the model variable.",
+        "examples": [
+          {
+            "code": "Page.Variables.modelVar.setData({ dataValue: \"Hello World\" });"
+          },
+          {
+            "code": "Page.Variables.modelListVar.setData([\n  { name: \"One\", dataValue: \"1\" },\n  { name: \"Two\", dataValue: \"2\" }\n]);"
+          }
+        ]
+      },
+      {
+        "name": "getValue",
+        "description": "Gets the value of a specific key. Use index if it’s a list.",
+        "examples": [
+          {
+            "code": "const val = Page.Variables.modelVar.getValue(\"dataValue\");"
+          },
+          {
+            "code": "const firstVal = Page.Variables.modelListVar.getValue(\"dataValue\", 0);"
+          }
+        ]
+      },
+      {
+        "name": "setValue",
+        "description": "Sets a specific field inside a non-list variable.",
+        "code": "Page.Variables.modelVar.setValue(\"dataValue\", \"Updated value\");"
+      },
+      {
+        "name": "getItem",
+        "description": "Returns the object at a specified index (list type variable).",
+        "code": "var result = Page.Variables.staticVariable1.getItem(1);\nconsole.log(\"result:\", result);"
+      },
+      {
+        "name": "setItem",
+        "description": "Sets the value at a specified index.",
+        "code": "var result = Page.Variables.staticVariable1.setItem(1, {dataValue: \"jkl\"});\nconsole.log(\"result:\", result);"
+      },
+      {
+        "name": "addItem",
+        "description": "Adds an item to a list variable. Can accept index as optional.",
+        "code": "var result = Page.Variables.staticVariable1.addItem({dataValue: \"jkl\"});\nconsole.log(\"result:\", result);"
+      }
+    ],
+    "scenarios": [
+      {
+        "name": "Storing Temporary Data",
+        "code": "Page.Variables.tempMessage.setData({ dataValue: \"Welcome!\" });"
+      },
+      {
+        "name": "Static Dropdown / Select Lists",
+        "code": "Page.Variables.genderList.setData([\n  { name: \"Male\", dataValue: \"M\" },\n  { name: \"Female\", dataValue: \"F\" }\n]);"
+      },
+      {
+        "name": "UI Interaction / Toggle Visibility",
+        "code": "Page.Variables.showBanner.setValue(\"dataValue\", \"yes\");\n\n// Used in expression:\nPage.Variables.showBanner.getData().dataValue === \"yes\""
+      },
+      {
+        "name": "Storing Calculations or Derived Data",
+        "code": "const total = quantity * price;\nPage.Variables.totalAmount.setValue(\"dataValue\", total);"
+      },
+      {
+        "name": "Format API Response for UI",
+        "code": "const apiData = Page.Variables.apiResponse.getData();\nconst dropdownList = apiData.map(item => ({\n  name: item.label,\n  dataValue: item.id\n}));\nPage.Variables.transformedDropdown.setData(dropdownList);"
+      }
+    ],
+    "patterns": [
+      {
+        "name": "getData",
+        "description": "Returns entire data set"
+      },
+      {
+        "name": "setData",
+        "description": "Replaces the current value"
+      },
+      {
+        "name": "getValue",
+        "description": "Returns a specific value by key (optionally by index)"
+      },
+      {
+        "name": "setValue",
+        "description": "Updates a specific key-value"
+      },
+      {
+        "name": "Used in expressions",
+        "description": "Dynamic UI rendering based on values"
+      },
+      {
+        "name": "Used in events",
+        "description": "Button clicks, change handlers, on page load, etc."
+      }
+    ]
+  },
+  {
+    "category": "WebSocket Variable Methods",
+    "description": "WebSocket variables allow real-time communication between the client and a WebSocket service. The following methods manage the WebSocket lifecycle and messaging.",
+    "methods": [
+      {
+        "name": "open",
+        "description": "Opens a connection between the client and the WebSocket service.",
+        "usage": "Page.Variables.webSocketVariable.open();",
+        "scenario": "Called to initiate the WebSocket connection. Typically used on page load or button click."
+      },
+      {
+        "name": "send",
+        "description": "Sends a message to the connected WebSocket service.",
+        "usage": "Page.Variables.webSocketVariable.send(message);",
+        "scenario": "Used to transmit data (e.g., chat messages, notifications) to the server via WebSocket."
+      },
+      {
+        "name": "close",
+        "description": "Closes the existing WebSocket connection.",
+        "usage": "Page.Variables.webSocketVariable.close();",
+        "scenario": "Used to manually disconnect the WebSocket connection (e.g., on page unload or logout)."
+      }
+    ],
+    "note": "WebSocket methods should be invoked in response to user actions or lifecycle events to manage real-time communication."
+  },
+  {
+    "category": "WaveMaker Field Validators",
+    "description": "Field validators in WaveMaker allow enforcing rules on Form and DataTable fields using built-in constants, custom functions, or asynchronous logic.",
+    "builtInValidators": {
+      "constantUsage": "var VALIDATOR = App.getDependency('CONSTANTS').VALIDATOR;",
+      "types": [
+        { "name": "Required", "type": "VALIDATOR.REQUIRED" },
+        { "name": "Max Characters", "type": "VALIDATOR.MAXCHARS" },
+        { "name": "Min Value", "type": "VALIDATOR.MINVALUE" },
+        { "name": "Max Value", "type": "VALIDATOR.MAXVALUE" },
+        { "name": "RegEx", "type": "VALIDATOR.REGEXP" },
+        { "name": "Min Date", "type": "VALIDATOR.MINDATE" },
+        { "name": "Max Date", "type": "VALIDATOR.MAXDATE" },
+        { "name": "Exclude Dates", "type": "VALIDATOR.EXCLUDEDATES" },
+        { "name": "Exclude Days", "type": "VALIDATOR.EXCLUDEDAYS" },
+        { "name": "Min Time", "type": "VALIDATOR.MINTIME" },
+        { "name": "Max Time", "type": "VALIDATOR.MAXTIME" }
+      ]
+    },
+    "validationMethods": [
+      {
+        "name": "setValidators",
+        "type": "Synchronous",
+        "description": "Used to define built-in or custom validations on form/datatable fields.",
+        "examples": [
+          {
+            "title": "Required Field (Form)",
+            "code": "Page.Widgets.formName.formfields.fieldName.setValidators([{\n   type: VALIDATOR.REQUIRED,\n   validator: true,\n   errorMessage: \"This field cannot be empty.\"\n}]);"
+          },
+          {
+            "title": "Required Field (DataTable)",
+            "code": "Page.Widgets.tableName.columns.columnName.setValidators([{\n   type: VALIDATOR.REQUIRED,\n   validator: true,\n   errorMessage: \"This field cannot be empty.\"\n}]);"
+          },
+          {
+            "title": "Custom Validator Function (Form)",
+            "code": "Page.Widgets.formName.formfields.fieldName.setValidators([lastNameVal]);\n\nfunction lastNameVal(field, form) {\n   if (field.value && field.value.length < 2) {\n       return {\n           errorMessage: \"Enter your full name.\"\n       };\n   }\n}"
+          },
+          {
+            "title": "Custom Validator Function (DataTable)",
+            "code": "Page.Widgets.tableName.columns.columnName.setValidators([lastNameVal]);\n\nfunction lastNameVal(field, table) {\n   if (field.value && field.value.length < 2) {\n       return {\n           errorMessage: \"Enter your full name.\"\n       };\n   }\n}"
+          },
+          {
+            "title": "Combined Built-in + Custom (Form)",
+            "code": "Page.Widgets.EmployeeForm1.formfields.email.setValidators([\n    emailRequired,\n    {\n        type: VALIDATOR.REGEXP,\n        validator: /\\w+@\\w+\\.\\w{2,3}/,\n        errorMessage: \"Not a Valid Email\"\n    }\n]);\n\nfunction emailRequired(field, form) {\n    if (!field.value || field.value.length < 1) {\n        return {\n            errorMessage: \"Email cannot be empty.\"\n        };\n    }\n}"
+          },
+          {
+            "title": "Combined Built-in + Custom (DataTable)",
+            "code": "Page.Widgets.EmployeeTable1.columns.email.setValidators([\n    emailRequired,\n    {\n        type: VALIDATOR.REGEXP,\n        validator: /\\w+@\\w+\\.\\w{2,3}/,\n        errorMessage: \"Not a Valid Email\"\n    }\n]);\n\nfunction emailRequired(field, table) {\n    if (!field.value || field.value.length < 1) {\n        return {\n            errorMessage: \"Email cannot be empty.\"\n        };\n    }\n}"
+          }
+        ]
+      },
+      {
+        "name": "observeOn",
+        "type": "Field Dependency",
+        "description": "Watches changes in specified fields and revalidates when any of them change.",
+        "examples": [
+          {
+            "title": "Confirm Password Validation (Form)",
+            "code": "Page.Widgets.EmployeeForm1.formfields.confirmpassword.setValidators([confirmPasswordEval]);\nPage.Widgets.EmployeeForm1.formfields.confirmpassword.observeOn(['password']);\n\nfunction confirmPasswordEval(field, form) {\n    if (field.value && form.formfields.password.value !== field.value) {\n        return {\n            errorMessage: \"Password & Confirm Password are not the same value\"\n        };\n    }\n}"
+          },
+          {
+            "title": "Confirm Password Validation (DataTable)",
+            "code": "Page.Widgets.staticVariable2Table1.columns.confirmpassword.setValidators([confirmPasswordEval]);\nPage.Widgets.staticVariable2Table1.columns.confirmpassword.observeOn(['password']);\n\nfunction confirmPasswordEval(field, table) {\n    if (field.value && table.columns.password.value !== field.value) {\n        return {\n            errorMessage: \"Password & Confirm Password are not the same value\"\n        };\n    }\n}"
+          }
+        ]
+      },
+      {
+        "name": "setAsyncValidators",
+        "type": "Asynchronous",
+        "description": "Allows validation with a delay or a remote service (e.g., uniqueness checks).",
+        "examples": [
+          {
+            "title": "Email Uniqueness Check (Form)",
+            "code": "Page.Widgets.employeeInfoForm3.formfields.email.setAsyncValidators([emailAsync]);\n\nfunction emailAsync(field, form) {\n    return new Promise(function(resolve, reject) {\n        if (field.value === \"duplicate@example.com\") {\n            reject({\n                errorMessage: \"Email already exists.\"\n            });\n        } else {\n            resolve();\n        }\n    });\n}"
+          }
+        ]
+      }
+    ],
+    "bestPractices": {
+      "widgetBasedValidatorUsage": {
+        "recommended": "validator: function() { return Page.Widgets.date1.datavalue; }",
+        "notRecommended": "validator: Page.Widgets.date1.datavalue;"
+      },
+      "customErrorMessageExamples": [
+        {
+          "context": "Form",
+          "code": "errorMessage: function(field, form) {\n   return field.value + \" is not a valid Email.\";\n}"
+        },
+        {
+          "context": "Data Table",
+          "code": "errorMessage: function(field, table) {\n   return field.value + \" is not a valid Email.\";\n}"
+        },
+        {
+          "context": "Static Message",
+          "code": "errorMessage: \"The entered value is not a valid email address.\""
+        }
+      ]
+    }
+  },
+  {
+    "component": "Form",
+    "events": [
+      {
+        "name": "Beforesubmit",
+        "syntax": "Page.`${formName}Beforesubmit",
+        "intent": "Perform Actions before submitting the form.",
+        "use_case": "Stop submission if conditions aren't met.",
+        "example": [
+          {
+            "code": "Page.formRegisterBeforesubmit = function ($event, widget, $data) {\n    if (!$data.username || $data.username.length < 4) {\n        Page.Actions.notifyError.invoke({\n            \"message\": \"Username must be at least 4 characters\",\n            \"class\": \"warning\"\n        });\n        return false;\n    }\n    $data.createdOn = new Date();\n};",
+            "description": "Validates username and sets created date."
+          },
+          {
+            "code": "Page.loginFormBeforesubmit = function ($event, widget, $data) {\n    if ($data.password !== $data.confirmPassword) {\n        Page.Actions.toastMessage.invoke({\n            \"message\": \"Passwords do not match\",\n            \"class\": \"error\"\n        });\n        return false;\n    }\n};",
+            "description": "Blocks login form submission if passwords don’t match."
+          },
+          {
+            "code": "Page.projectFormBeforesubmit = function ($event, widget, $data) {\n    $data.lastUpdated = new Date().toISOString();\n    $data.status = $data.progress === 100 ? 'Completed' : 'In Progress';\n};",
+            "description": "Automatically sets lastUpdated and status fields based on progress."
+          },
+          {
+            "code": "Page.formAddUserBeforesubmit = function ($event, widget, $data) {\n    if (!Page.Variables.usersData.dataSet.some(u => u.email === $data.email)) {\n        Page.Variables.usersData.dataSet.push($data);\n    } else {\n        Page.Actions.notifyDuplicate.invoke({\n            \"message\": \"User already exists\",\n            \"class\": \"error\"\n        });\n        return false;\n    }\n};",
+            "description": "Adds user to dataset if email is unique, otherwise blocks submission."
+          },
+          {
+            "code": "Page.feedbackFormBeforesubmit = function ($event, widget, $data) {\n    $data.feedbackId = 'FDBK-' + Math.floor(Math.random() * 100000);\n    $data.submittedBy = App.loggedInUser;\n};",
+            "description": "Generates a unique feedback ID and assigns current user before submission."
+          },
+          {
+            "code": "Page.profileUpdateFormBeforesubmit = function ($event, widget, $data) {\n    if ($data.age < 18) {\n        Page.Actions.ageRestrictionAction.invoke({\n            \"message\": \"You must be 18+ to update profile\",\n            \"class\": \"info\"\n        });\n        return false;\n    }\n    $data.updatedAt = new Date().toISOString();\n};",
+            "description": "Checks minimum age and sets updatedAt timestamp."
+          },
+          {
+            "code": "Page.contactFormBeforesubmit = function ($event, widget, $data) {\n    $data.fullName = `${$data.firstName.trim()} ${$data.lastName.trim()}`;\n    $data.tags = ($data.interests || '').split(',').map(tag => tag.trim());\n};",
+            "description": "Concatenates full name and parses comma-separated interests into array."
+          },
+          {
+            "code": "Page.checkoutFormBeforesubmit = function ($event, widget, $data) {\n    if (!Page.Variables.cartItems.dataSet.length) {\n        Page.Actions.cartEmptyAlert.invoke({\n            \"message\": \"Your cart is empty!\",\n            \"class\": \"error\"\n        });\n        return false;\n    }\n    $data.totalAmount = Page.Variables.cartItems.dataSet.reduce((sum, item) => sum + item.price, 0);\n};",
+            "description": "Prevents checkout if cart is empty and calculates total amount."
+          }
+        ]
+      },
+      {
+        "name": "Submit",
+        "syntax": "Page.`${formName}Submit",
+        "intent": "Handle logic after successful validation.",
+        "use_case": "Log form data, trigger additional services.",
+        "example": [
+          {
+            "code": "Page.registrationFormSubmit = function ($event, widget, $formdata) {\n    Page.Variables.createUser.invoke({\n        inputFields: $formdata\n    });\n};",
+            "description": "Invokes a service to create a new user with form data."
+          },
+          {
+            "code": "Page.feedbackFormSubmit = function ($event, widget, $formdata) {\n    Page.Variables.feedbackList.dataSet.push($formdata);\n    Page.Actions.showToast.invoke({\n        message: \"Thank you for your feedback!\",\n        class: \"success\"\n    });\n};",
+            "description": "Adds feedback to a local dataset and shows a thank-you toast."
+          },
+          {
+            "code": "Page.projectFormSubmit = function ($event, widget, $formdata) {\n    $formdata.createdBy = App.loggedInUser;\n    $formdata.createdOn = new Date();\n    Page.Variables.saveProject.invoke({ inputFields: $formdata });\n};",
+            "description": "Adds creator metadata to the form data and submits it to the backend."
+          },
+          {
+            "code": "Page.loginFormSubmit = function ($event, widget, $formdata) {\n    App.userToken = $formdata.token;\n    App.navigate(\"/dashboard\");\n};",
+            "description": "Stores the token from login response and navigates to dashboard."
+          },
+          {
+            "code": "Page.checkoutFormSubmit = function ($event, widget, $formdata) {\n    Page.Variables.placeOrder.invoke({\n        inputFields: {\n            items: Page.Variables.cartItems.dataSet,\n            shipping: $formdata\n        }\n    });\n};",
+            "description": "Triggers order placement with cart items and shipping info."
+          },
+          {
+            "code": "Page.profileFormSubmit = function ($event, widget, $formdata) {\n    Page.Variables.updateProfile.invoke({\n        inputFields: $formdata,\n        onSuccess: function() {\n            Page.Actions.notifySuccess.invoke({ message: \"Profile updated\" });\n        }\n    });\n};",
+            "description": "Submits profile updates and shows success notification on completion."
+          },
+          {
+            "code": "Page.addressFormSubmit = function ($event, widget, $formdata) {\n    if ($formdata.defaultAddress) {\n        App.defaultShippingAddress = $formdata;\n    }\n    console.log('Address submitted:', $formdata);\n};",
+            "description": "Updates default address in app state and logs it."
+          },
+          {
+            "code": "Page.inviteFormSubmit = function ($event, widget, $formdata) {\n    $formdata.invitedBy = App.username;\n    Page.Variables.sendInvite.invoke({ inputFields: $formdata });\n};",
+            "description": "Attaches current username as inviter before invoking the invite service."
+          }
+        ]
+      },
+      {
+        "name": "Result",
+        "intent": "Handle both success and error responses.",
+        "syntax": "Page.`${formName}Result",
+        "use_case": "Log or analyze result regardless of outcome.",
+        "example": {
+          "code": "Page.form1Result = function ($event, widget, $data) {\n    console.log(\"Server response:\", $data);\n};",
+          "description": "Logs the server response (success or error)."
+        }
+      },
+      {
+        "name": "Success",
+        "intent": "Handle only successful submissions. for api invoking occurs ",
+        "syntax": "Page.`${formName}Success",
+        "use_case": "Show success messages or redirect user.",
+        "example": [
+          {
+            "code": "Page.userFormSuccess = function ($event, widget, $data) {\n    Page.Variables.localUserList.dataSet.push($data);\n    Page.Actions.toastSuccess.invoke({ message: 'User successfully added!' });\n};",
+            "description": "Adds the inserted user data to a local dataset and shows a success toast."
+          },
+          {
+            "code": "Page.taskFormSuccess = function ($event, widget, $data) {\n    Page.Widgets.taskDialog.close();\n    Page.Variables.getAllTasks.invoke();\n};",
+            "description": "Closes the dialog and refreshes the task list by invoking a page-level variable."
+          },
+          {
+            "code": "Page.profileUpdateSuccess = function ($event, widget, $data) {\n    App.Variables.userDetails.dataSet = $data;\n    App.Widgets.headerUsername.caption = $data.name;\n};",
+            "description": "Updates app-level user details and sets the header username dynamically."
+          },
+          {
+            "code": "Page.settingsFormSuccess = function ($event, widget, $data) {\n    Partial.Variables.refreshSettings.invoke();\n    Partial.Widgets.panelSettingsSaved.show = true;\n};",
+            "description": "Invokes a variable and shows a panel in the partial for feedback."
+          },
+          {
+            "code": "Page.loginSuccess = function ($event, widget, $data) {\n    App.loggedInUser = $data;\n    App.isAuthenticated = true;\n };",
+            "description": "Stores login data in App state and redirects user to home."
+          },
+          {
+            "code": "Page.invoiceFormSuccess = function ($event, widget, $data) {\n    Page.Variables.localInvoiceCache.dataSet.unshift($data);\n    Page.Widgets.dialogInvoiceSaved.open();\n};",
+            "description": "Prepends data to a local dataset and opens a success dialog."
+          },
+          {
+            "code": "Page.commentFormSuccess = function ($event, widget, $data) {\n    Page.Variables.commentsList.dataSet.push($data);\n    Page.Widgets.commentBox.reset();\n};",
+            "description": "Appends comment to dataset and resets the form widget."
+          },
+          {
+            "code": "Page.signupFormSuccess = function ($event, widget, $data) {\n    Page.Widgets.containerAfterSignup.show = true;\n    Page.Widgets.containerSignup.hide = true;\n};",
+            "description": "Shows post-signup container and hides the signup form."
+          },
+          {
+            "code": "Page.formSubmitSuccess = function ($event, widget, $data) {\n    if ($data.status === 'ACTIVE') {\n        Page.Widgets.bannerActiveUser.show = true;\n    } else {\n        Page.Widgets.bannerInactiveUser.show = true;\n    }\n};",
+            "description": "Shows different banners based on response status."
+          },
+          {
+            "code": "Page.orderFormSuccess = function ($event, widget, $data) {\n    App.Variables.userOrders.dataSet.push($data);\n    App.Widgets.orderSuccessModal.open();\n    App.Actions.playOrderPlacedSound.invoke();\n};",
+            "description": "Updates app-wide orders dataset, opens modal, and plays a sound action."
+          }
+        ]
+      },
+      {
+        "name": "Error",
+        "intent": "Handle form submission failure.",
+        "use_case": "Log or show error messages.",
+        "syntax": "Page.`${formName}Error",
+        "example": {
+          "code": "Page.form1Error = function ($event, widget, $data) {\n    console.log(\"Error from server:\", $data);\n};",
+          "description": "Logs the error response from form submission."
+        }
+      }
+    ],
+    "methods": [
+      {
+        "name": "submit()",
+        "intent": "Manually trigger the form submission.",
+        "usage": "Page.Widgets.[formName].submit();"
+      },
+      {
+        "name": "clearMessage()",
+        "intent": "Clear existing messages from the form (error/success).",
+        "usage": "Page.Widgets.[formName].clearMessage();"
+      }
+    ]
+  }
+]

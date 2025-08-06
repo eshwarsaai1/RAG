@@ -1,0 +1,95 @@
+[
+    {
+        "object_name" : "Page",
+        "scope": [
+            "Can access widgets within the same Page.",
+            "Can access variables defined in the same Page.",
+            "Can access Page.Parameters, which holds values passed when navigating to the page.",
+            "Cannot directly access variables or widgets from other pages."
+        ],
+        "examples": {
+            "variables": "Page.Variables.loggedInUser.getData();",
+            "widgets": "let username = Page.Widgets.username.datavalue;",
+            "parameters": "let userId = Page.Parameters.userId;",
+            "scenarios": [
+                {
+                    "description": "Using Page Parameter to Fetch User Details",
+                    "code": "let userId = Page.Parameters.userId;\nPage.Variables.getUserDetails.setInput({ id: userId });\nPage.Variables.getUserDetails.update();"
+                },
+                {
+                    "description": "Updating a Widget's Display Based on Page Variable",
+                    "code": "let userRole = Page.Variables.loggedInUser.getData().role;\nPage.Widgets.adminPanel.show = (userRole === 'admin');"
+                }
+            ]
+        }
+    },
+    {   
+        "object_name" : "Partial",
+        "scope": [
+            "Can access widgets within the Partial.",
+            "Can access variables defined in the Partial.",
+            "Can access Partial.Parameters, which hold values passed from the containing page or component.",
+            "Cannot directly access Page widgets or variables unless passed as parameters."
+        ],
+        "examples": {
+            "variables": "Partial.Variables.loggedInUser.getData();",
+            "widgets": "let username = Partial.Widgets.username.datavalue;",
+            "parameters": "let categoryId = Partial.Parameters.categoryId;",
+            "scenarios": [
+                {
+                    "description": "Filtering Products Based on Category Parameter",
+                    "code": "let categoryId = Partial.Parameters.categoryId;\nPartial.Variables.getProducts.setInput({ category: categoryId });\nPartial.Variables.getProducts.update();"
+                },
+                {
+                    "description": "Dynamically Updating a Widget in the Partial",
+                    "code": "Partial.Widgets.statusLabel.caption = 'Loading...';\nsetTimeout(() => {\n    Partial.Widgets.statusLabel.caption = 'Loaded Successfully';\n}, 2000);"
+                }
+            ]
+        }
+    },
+    {   
+        "object_name" : "Prefab",
+        "scope": [
+            "Can access widgets within the Prefab.",
+            "Can access variables defined in the Prefab.",
+            "Can access Prefab.Properties, which hold values passed from the containing page or component.",
+            "Cannot directly access Page or Partial variables and widgets unless provided through properties."
+        ],
+        "examples": {
+            "variables": "Prefab.Variables.configSettings.getData();",
+            "widgets": "let selectedCountry = Prefab.Widgets.countrySelector.datavalue;",
+            "properties": "let userEmail = Prefab.Properties.userEmail;",
+            "scenarios": [
+                {
+                    "description": "Using Prefab Property to Fetch User Orders",
+                    "code": "let userEmail = Prefab.Properties.userEmail;\nPrefab.Variables.getUserOrders.setInput({ email: userEmail });\nPrefab.Variables.getUserOrders.update();"
+                },
+                {
+                    "description": "Dynamically Updating a Prefab Widget Based on Input",
+                    "code": "if (Prefab.Properties.isActive) {\n    Prefab.Widgets.statusIndicator.class = 'active';\n} else {\n    Prefab.Widgets.statusIndicator.class = 'inactive';\n}"
+                }
+            ]
+        }
+    },
+    {   
+        "object_name" : "App",
+        "scope": [
+            "Can access global variables defined in the App.",
+            "Cannot directly access Page, Partial, or Prefab widgets.",
+            "Can be accessed from anywhere in the application."
+        ],
+        "examples": {
+            "variables": "App.Variables.appConfig.getData();",
+            "scenarios": [
+                {
+                    "description": "Applying a Global Theme Based on Configuration",
+                    "code": "let theme = App.Variables.appConfig.getData().theme;\nPage.Widgets.themeContainer.class = theme;"
+                },
+                {
+                    "description": "Checking User Authentication at the Application Level",
+                    "code": "let isAuthenticated = App.Variables.userSession.getData().isLoggedIn;\nif (!isAuthenticated) {\n    App.Actions.navigateToLoginPage.invoke();\n}"
+                }
+            ]
+        }
+    }
+]
